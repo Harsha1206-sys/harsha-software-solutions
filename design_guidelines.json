@@ -1,0 +1,111 @@
+{
+  "project_domain": "Cloud Kitchen / Home-cooked Meals & Snacks",
+  "theme": "LIGHT",
+  "archetype": "Organic & Earthy",
+  "emotional_tone": "Warm, inviting, authentic, trustworthy, sensory-rich, evoking the comfort of home cooking.",
+  "colors": {
+    "background_base": "#FAF9F6",
+    "surface_main": "#FDFBF7",
+    "surface_secondary": "#F3EFEA",
+    "primary_brand": "#D35D47",
+    "primary_hover": "#B04A3C",
+    "accent_moss": "#8A9A5B",
+    "accent_mustard": "#E5A93D",
+    "text_primary": "#3C4A3E",
+    "text_secondary": "#8C7A6B",
+    "border_subtle": "#E6E2D8",
+    "error": "#C2412A",
+    "success": "#6B8E4E",
+    "warning": "#D69F3A",
+    "contrast_requirements": "All text must have a minimum 4.5:1 ratio against backgrounds. Use dark olive (#3C4A3E) text on soft backgrounds, and off-white text on primary brand elements."
+  },
+  "typography": {
+    "headings_font": "Cormorant Garamond",
+    "body_font": "Manrope",
+    "scales": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tighter leading-none font-bold",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl tracking-tight leading-tight font-semibold",
+      "h3": "text-xl sm:text-2xl tracking-tight font-medium",
+      "body_large": "text-lg leading-relaxed",
+      "body_base": "text-base leading-relaxed",
+      "small_label": "text-xs tracking-[0.2em] uppercase font-bold text-[#8C7A6B]"
+    },
+    "rules": "Never center headings unless absolutely required for visual balance. Do not use generic fonts for headings. Use Cormorant Garamond for an elevated, artisanal feel. Limit maximum heading size to text-6xl."
+  },
+  "layout_and_spacing": {
+    "philosophy": "Generous spacing. Use p-8 or p-12 for containers to provide breathing room. Use optical alignment.",
+    "marketing_grid": "Mode A: The Tetris Grid. grid-cols-1 md:grid-cols-12 gap-8 to gap-12. Asymmetrical bento layouts for showcasing food categories.",
+    "dashboard_grid": "Mode B: The Control Room Grid. grid-cols-1 md:grid-cols-4 gap-6. Dense, fully utilized pixels but with warm organic styling.",
+    "container_radius": "rounded-2xl or rounded-3xl for a soft, tactile, organic feel."
+  },
+  "surfaces_and_micro_themes": {
+    "marketing_header": "Crystal Glassmorphism: backdrop-blur-xl bg-[#FAF9F6]/80 border-b border-[#E6E2D8] with shadow-sm.",
+    "dashboard_cards": "Neumorphic/Clay: Flat background matching parent or slightly offset (e.g., #FDFBF7), 1px solid border-[#E6E2D8], soft ambient shadow (shadow-sm). On hover, translate-y-[-2px] and shadow-md.",
+    "hero_overlay": "Max bg-black/30 or a warm gradient to transparent so the food imagery shines through.",
+    "images": "All images should have rounded corners (rounded-xl) and optional soft drop-shadow. Never exceed 80vh on mobile."
+  },
+  "components": {
+    "strategy": "Hybrid. Marketing pages use pure HTML+Tailwind for asymmetrical bento layouts. Dashboard uses heavily customized Shadcn components.",
+    "shadcn_overrides": {
+      "buttons": "rounded-full or rounded-xl. Primary button: bg-[#D35D47] hover:bg-[#B04A3C] text-[#FDFBF7] font-semibold. Use 'data-testid' on all buttons.",
+      "inputs": "rounded-xl border-[#E6E2D8] bg-[#FDFBF7] focus:ring-2 focus:ring-[#D35D47]/50 focus:border-[#D35D47].",
+      "cards": "Do not overuse the default card. Instead use bare layouts or soft clay surfaces without heavy box-shadows. Card radius should be rounded-2xl.",
+      "badges": "rounded-full bg-[#E6E2D8] text-[#3C4A3E] text-xs font-bold tracking-wider uppercase px-3 py-1."
+    },
+    "interactions": "Smooth transitions on hover: 'transition-all duration-300 ease-out'. Buttons should scale down slightly on active: 'active:scale-95'."
+  },
+  "media": {
+    "hero": [
+      {
+        "url": "https://static.prod-images.emergentagent.com/jobs/84acba88-4787-4c3b-ad8f-0f04ab12edeb/images/162d9bae383d6d530eac28dd85147f00de12fa3c5d10315c1a425e1e8180a335.png",
+        "description": "Top-down view of a rustic wooden table with fresh warm home-cooked meals, terracotta bowls, and fresh herbs.",
+        "usage": "Main landing page hero background."
+      }
+    ],
+    "products": [
+      {
+        "url": "https://images.unsplash.com/photo-1767065703603-fb0f524d0466?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTB8MHwxfHNlYXJjaHwzfHxob21lJTIwY29va2VkJTIwbWVhbCUyMHBsYXRlfGVufDB8fHx8MTc3NTQ2OTA0OHww&ixlib=rb-4.1.0&q=85",
+        "description": "Home cooked meal plate with rice, stew, and potatoes.",
+        "usage": "Menu item / meal category."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1765774011646-5169f3d39050?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTB8MHwxfHNlYXJjaHw0fHxob21lJTIwY29va2VkJTIwbWVhbCUyMHBsYXRlfGVufDB8fHx8MTc3NTQ2OTA0OHww&ixlib=rb-4.1.0&q=85",
+        "description": "Steak with mushrooms, pasta.",
+        "usage": "Menu item / premium meal category."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1693835791992-ae0c42f7074d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTJ8MHwxfHNlYXJjaHwzfHxkZWxpY2lvdXMlMjBzbmFja3MlMjBzcHJlYWR8ZW58MHx8fHwxNzc1NDY5MDQ4fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Delicious snacks spread on bread.",
+        "usage": "Menu item / snacks category."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1760263051331-0e4d3dafc9ff?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2ODl8MHwxfHNlYXJjaHw0fHxpbmRpYW4lMjBzdHJlZXQlMjBmb29kJTIwc25hY2tzfGVufDB8fHx8MTc3NTQ2OTA2MHww&ixlib=rb-4.1.0&q=85",
+        "description": "Fried snacks in a basket.",
+        "usage": "Menu item / street snacks."
+      }
+    ],
+    "backgrounds": [
+      {
+        "url": "https://images.unsplash.com/photo-1760442903566-99f3eae250ad?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MTN8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMG9yZ2FuaWMlMjB3YXJtJTIwYmFja2dyb3VuZCUyMHRleHR1cmV8ZW58MHx8fHwxNzc1NDY5MDYxfDA&ixlib=rb-4.1.0&q=85",
+        "description": "Abstract blurred warm colors with soft light bokeh.",
+        "usage": "Use as a very low opacity background layer in marketing sections to add warmth."
+      }
+    ],
+    "logos": [
+      {
+        "url": "https://images.unsplash.com/photo-1760263051331-0e4d3dafc9ff?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2ODl8MHwxfHNlYXJjaHw0fHxpbmRpYW4lMjBzdHJlZXQlMjBmb29kJTIwc25hY2tzfGVufDB8fHx8MTc3NTQ2OTA2MHww&ixlib=rb-4.1.0&q=85",
+        "description": "Fallback visual to be used as a circular avatar if a logo is explicitly needed.",
+        "usage": "Brand avatar or fallback visual."
+      }
+    ]
+  },
+  "icons_and_animations": {
+    "library": "lucide-react",
+    "motion": "Use Framer Motion for scroll-triggered entrance animations. Stagger list items in the menu. Add a gentle parallax effect to the hero image."
+  },
+  "accessibility": {
+    "focus_states": "All interactive elements must have a highly visible focus state (e.g., focus:ring-2 focus:ring-[#D35D47]).",
+    "testing_attributes": "All buttons, inputs, links, and forms MUST include 'data-testid' attributes in kebab-case."
+  },
+  "instructions_to_main_agent": "Implement a fully responsive design. Use 'Cormorant Garamond' and 'Manrope' via Google Fonts. For the public site, build an immersive bento-grid menu. For the dashboard, prioritize data clarity with the 'Control Room' grid layout and Neumorphic/Clay surfaces. Avoid heavy shadows and pure black/white; keep the UI soft, organic, and earthy. Strictly enforce 'data-testid' on interactive elements."
+}
