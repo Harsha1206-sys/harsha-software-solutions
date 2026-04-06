@@ -1,56 +1,30 @@
 # Ghar Ka Khana - Cloud Kitchen Application
 
 ## Original Problem Statement
-Build a cloud kitchen application and website for running a home kitchen with snacks and home-cooked meals.
+Build a cloud kitchen application for running a home kitchen in Guntur & Krishna districts, Andhra Pradesh, India. Currency: INR. Food: Tiffins, Lunch, Dinner items with profitable pricing.
 
 ## Architecture
 - **Backend**: FastAPI (Python) + MongoDB
 - **Frontend**: React + Tailwind CSS + Shadcn UI
-- **Payment**: Stripe (test key) + Cash on Delivery
-- **Auth**: JWT with httpOnly cookies (customer + admin roles)
-
-## User Personas
-1. **Customer**: Browse menu, add to cart, place orders, track orders, leave reviews
-2. **Admin/Owner**: Manage menu, orders, delivery zones, view analytics
-
-## Core Requirements
-- Online menu with food ordering
-- Order management dashboard for admin
-- Delivery zone/area management
-- Customer reviews & ratings
-- Stripe + COD payment
-- Customer + Admin auth
+- **Payment**: Stripe (INR) + Cash on Delivery
+- **Auth**: JWT with httpOnly cookies
 
 ## What's Been Implemented (Apr 6, 2026)
-- Full backend with all CRUD APIs
-- JWT auth with cookie-based sessions
-- Stripe checkout integration
-- Admin seeding with 4 categories, 11 menu items, 3 delivery zones
-- Beautiful landing page with hero section
-- Menu page with category filtering and search
-- Cart page with checkout (Stripe + COD)
-- Customer dashboard with order tracking
-- Admin dashboard with orders, menu, zones, reviews management
-- Responsive design with Organic & Earthy theme
+- 33 menu items across 4 categories (Tiffins, Lunch, Dinner, Snacks & Beverages)
+- INR (₹) pricing throughout (₹15 - ₹150)
+- Delivery zones: Guntur City, Vijayawada City, Nearby Areas, Outskirts
+- Stripe (INR) + COD payment
+- Admin dashboard with order management, menu CRUD, zones, reviews
+- Customer ordering flow with cart and order tracking
+- Beautiful Organic & Earthy theme with food imagery
 
-## P0/P1/P2 Features Remaining
-### P0 (Critical)
-- All core features implemented
-
-### P1 (Important)
-- Razorpay integration (needs user API keys)
-- Order notifications/alerts for admin
+## P1 Remaining
+- Razorpay integration (needs API keys)
+- Order notifications for admin
 - Image upload for menu items
+- Promotional coupons system
 
-### P2 (Nice to have)
+## P2 Remaining
 - Customer profile management
-- Promotional offers/coupons
-- Analytics charts on admin dashboard
-- SMS/Email notifications for order updates
-- Favorite items for customers
-
-## Next Tasks
-1. Add Razorpay payment when user provides keys
-2. Add order notifications
-3. Image upload for menu items
-4. Customer profile management
+- Analytics charts
+- SMS/WhatsApp notifications
