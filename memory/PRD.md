@@ -1,30 +1,37 @@
 # Ghar Ka Khana - Cloud Kitchen Application
 
 ## Original Problem Statement
-Build a cloud kitchen application for running a home kitchen in Guntur & Krishna districts, Andhra Pradesh, India. Currency: INR. Food: Tiffins, Lunch, Dinner items with profitable pricing.
+Cloud kitchen app for Guntur & Krishna districts, Andhra Pradesh. INR pricing. Tiffins, Lunch, Dinner items. Delivery partner management system.
 
 ## Architecture
-- **Backend**: FastAPI (Python) + MongoDB
-- **Frontend**: React + Tailwind CSS + Shadcn UI
+- **Backend**: FastAPI + MongoDB
+- **Frontend**: React + Tailwind + Shadcn UI
 - **Payment**: Stripe (INR) + Cash on Delivery
-- **Auth**: JWT with httpOnly cookies
+- **Auth**: JWT httpOnly cookies (customer, admin, delivery roles)
 
 ## What's Been Implemented (Apr 6, 2026)
-- 33 menu items across 4 categories (Tiffins, Lunch, Dinner, Snacks & Beverages)
-- INR (₹) pricing throughout (₹15 - ₹150)
-- Delivery zones: Guntur City, Vijayawada City, Nearby Areas, Outskirts
+- 33 menu items (Tiffins/Lunch/Dinner/Snacks) with INR pricing ₹15-₹150
+- Guntur/Krishna delivery zones (4 zones)
+- Complete delivery partner system:
+  - Registration with name, phone, vehicle type
+  - Dashboard with available orders, my orders, history, earnings
+  - Pick orders, update status (picked up → out for delivery → delivered)
+  - Google Maps directions to delivery address
+  - Earnings tracking (per delivery + daily + total)
+- Admin delivery management:
+  - Assign delivery partners to orders
+  - View all registered partners
+  - Delivery partner stats in dashboard
+- Customer can see delivery partner info on orders
 - Stripe (INR) + COD payment
-- Admin dashboard with order management, menu CRUD, zones, reviews
-- Customer ordering flow with cart and order tracking
-- Beautiful Organic & Earthy theme with food imagery
 
 ## P1 Remaining
-- Razorpay integration (needs API keys)
-- Order notifications for admin
-- Image upload for menu items
-- Promotional coupons system
+- Razorpay integration
+- Real-time location tracking for delivery
+- WhatsApp order notifications
 
 ## P2 Remaining
 - Customer profile management
+- Promotional coupons
 - Analytics charts
-- SMS/WhatsApp notifications
+- SMS notifications
