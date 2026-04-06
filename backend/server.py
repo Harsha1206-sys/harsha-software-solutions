@@ -388,8 +388,12 @@ async def create_order(request: Request, body: OrderCreate):
     user = await get_current_user(request)
     items = []
     subtotal = 0.0
+    # Batch fetch all menu items to avoid N+1 queries
+    item_ids = [oi.item_id for oi in body.items]
+    menu_items_cursor = db.menu_items.find({"id": {"$in": item_ids}}, {"_id": 0})
+    menu_items_dict = {item["id"]: item for item in await menu_items_cursor.to_list(len(item_ids))}
     for oi in body.items:
-        menu_item = await db.menu_items.find_one({"id": oi.item_id}, {"_id": 0})
+        menu_item = menu_items_dict.get(oi.item_id)
         if not menu_item:
             raise HTTPException(status_code=404, detail=f"Item {oi.item_id} not found")
         if not menu_item.get("is_available", True):
@@ -806,10 +810,11 @@ async def admin_assign_delivery(request: Request, order_id: str, body: AssignDel
 
 app.include_router(api_router)
 
-frontend_url = os.environ.get("FRONTEND_URL", "http://localhost:3000")
+cors_origins = os.environ.get("CORS_ORIGINS", "*")
+parsed_origins = cors_origins.split(",") if cors_origins != "*" else ["*"]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[frontend_url, "http://localhost:3000"],
+    allow_origins=parsed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
