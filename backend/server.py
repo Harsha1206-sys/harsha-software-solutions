@@ -86,6 +86,12 @@ async def get_admin_user(request: Request) -> dict:
         raise HTTPException(status_code=403, detail="Admin access required")
     return user
 
+async def get_delivery_user(request: Request) -> dict:
+    user = await get_current_user(request)
+    if user.get("role") != "delivery":
+        raise HTTPException(status_code=403, detail="Delivery partner access required")
+    return user
+
 async def check_brute_force(identifier: str):
     record = await db.login_attempts.find_one({"identifier": identifier})
     if record and record.get("attempts", 0) >= 5:
@@ -162,6 +168,16 @@ class OrderCreate(BaseModel):
 
 class OrderStatusUpdate(BaseModel):
     order_status: str
+
+class DeliveryRegisterRequest(BaseModel):
+    name: str
+    email: str
+    password: str
+    phone: str
+    vehicle_type: str = "bike"
+
+class AssignDeliveryRequest(BaseModel):
+    delivery_partner_id: str
 
 class ReviewCreate(BaseModel):
     item_id: str
@@ -254,6 +270,30 @@ async def refresh_token(request: Request, response: Response):
         raise HTTPException(status_code=401, detail="Refresh token expired")
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Invalid refresh token")
+
+@api_router.post("/auth/register-delivery")
+async def register_delivery(request: Request, response: Response, body: DeliveryRegisterRequest):
+    email = body.email.lower().strip()
+    existing = await db.users.find_one({"email": email})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    hashed = hash_password(body.password)
+    user_doc = {
+        "email": email,
+        "password_hash": hashed,
+        "name": body.name,
+        "phone": body.phone,
+        "role": "delivery",
+        "vehicle_type": body.vehicle_type,
+        "is_available": True,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    result = await db.users.insert_one(user_doc)
+    user_id = str(result.inserted_id)
+    access_token = create_access_token(user_id, email)
+    refresh_token = create_refresh_token(user_id)
+    set_auth_cookies(response, access_token, refresh_token)
+    return {"_id": user_id, "email": email, "name": body.name, "phone": body.phone, "role": "delivery", "vehicle_type": body.vehicle_type}
 
 # ===================== CATEGORIES ROUTES =====================
 
@@ -619,8 +659,148 @@ async def get_admin_stats(request: Request):
         "total_customers": total_customers,
         "total_menu_items": total_menu_items,
         "total_revenue": round(total_revenue, 2),
-        "recent_orders": recent_orders
+        "recent_orders": recent_orders,
+        "total_delivery_partners": await db.users.count_documents({"role": "delivery"})
     }
+
+# ===================== DELIVERY PARTNER ROUTES =====================
+
+@api_router.get("/delivery/available-orders")
+async def get_available_orders(request: Request):
+    user = await get_delivery_user(request)
+    orders = await db.orders.find({
+        "order_status": {"$in": ["confirmed", "preparing", "ready"]},
+        "$or": [{"delivery_partner_id": None}, {"delivery_partner_id": ""}]
+    }, {"_id": 0}).sort("created_at", -1).to_list(50)
+    return orders
+
+@api_router.get("/delivery/my-orders")
+async def get_my_delivery_orders(request: Request):
+    user = await get_delivery_user(request)
+    orders = await db.orders.find({
+        "delivery_partner_id": str(user["_id"]),
+        "order_status": {"$nin": ["delivered", "cancelled"]}
+    }, {"_id": 0}).sort("created_at", -1).to_list(50)
+    return orders
+
+@api_router.post("/delivery/pick-order/{order_id}")
+async def pick_order(request: Request, order_id: str):
+    user = await get_delivery_user(request)
+    order = await db.orders.find_one({"id": order_id}, {"_id": 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    if order.get("delivery_partner_id") and order["delivery_partner_id"] != str(user["_id"]):
+        raise HTTPException(status_code=400, detail="Order already assigned to another partner")
+    await db.orders.update_one(
+        {"id": order_id},
+        {"$set": {
+            "delivery_partner_id": str(user["_id"]),
+            "delivery_partner_name": user.get("name", ""),
+            "delivery_partner_phone": user.get("phone", ""),
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    updated = await db.orders.find_one({"id": order_id}, {"_id": 0})
+    return updated
+
+@api_router.put("/delivery/update-status/{order_id}")
+async def update_delivery_status(request: Request, order_id: str, body: OrderStatusUpdate):
+    user = await get_delivery_user(request)
+    order = await db.orders.find_one({"id": order_id}, {"_id": 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    if order.get("delivery_partner_id") != str(user["_id"]):
+        raise HTTPException(status_code=403, detail="Not assigned to you")
+    valid = ["out_for_delivery", "delivered"]
+    if body.order_status not in valid:
+        raise HTTPException(status_code=400, detail=f"Delivery partner can set: {valid}")
+    update = {"order_status": body.order_status, "updated_at": datetime.now(timezone.utc).isoformat()}
+    if body.order_status == "out_for_delivery":
+        update["picked_up_at"] = datetime.now(timezone.utc).isoformat()
+    elif body.order_status == "delivered":
+        update["delivered_at"] = datetime.now(timezone.utc).isoformat()
+        earning_amount = order.get("delivery_fee", 0)
+        if earning_amount <= 0:
+            earning_amount = 20.0
+        await db.delivery_earnings.insert_one({
+            "id": str(uuid.uuid4()),
+            "delivery_partner_id": str(user["_id"]),
+            "order_id": order_id,
+            "amount": earning_amount,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        })
+    await db.orders.update_one({"id": order_id}, {"$set": update})
+    updated = await db.orders.find_one({"id": order_id}, {"_id": 0})
+    return updated
+
+@api_router.get("/delivery/earnings")
+async def get_delivery_earnings(request: Request):
+    user = await get_delivery_user(request)
+    uid = str(user["_id"])
+    total_agg = await db.delivery_earnings.aggregate([
+        {"$match": {"delivery_partner_id": uid}},
+        {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
+    ]).to_list(1)
+    today_str = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+    today_agg = await db.delivery_earnings.aggregate([
+        {"$match": {"delivery_partner_id": uid, "created_at": {"$gte": today_str}}},
+        {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
+    ]).to_list(1)
+    total_deliveries = await db.delivery_earnings.count_documents({"delivery_partner_id": uid})
+    active_orders = await db.orders.count_documents({
+        "delivery_partner_id": uid,
+        "order_status": {"$in": ["confirmed", "preparing", "ready", "out_for_delivery"]}
+    })
+    return {
+        "total_earnings": total_agg[0]["total"] if total_agg else 0,
+        "today_earnings": today_agg[0]["total"] if today_agg else 0,
+        "total_deliveries": total_deliveries,
+        "active_orders": active_orders
+    }
+
+@api_router.get("/delivery/history")
+async def get_delivery_history(request: Request):
+    user = await get_delivery_user(request)
+    orders = await db.orders.find({
+        "delivery_partner_id": str(user["_id"]),
+        "order_status": "delivered"
+    }, {"_id": 0}).sort("delivered_at", -1).to_list(100)
+    return orders
+
+# ===================== ADMIN DELIVERY MANAGEMENT =====================
+
+@api_router.get("/admin/delivery-partners")
+async def get_delivery_partners(request: Request):
+    await get_admin_user(request)
+    partners = []
+    async for p in db.users.find({"role": "delivery"}):
+        partners.append({
+            "id": str(p["_id"]),
+            "name": p.get("name", ""),
+            "email": p.get("email", ""),
+            "phone": p.get("phone", ""),
+            "vehicle_type": p.get("vehicle_type", "bike"),
+            "is_available": p.get("is_available", True),
+            "created_at": p.get("created_at", "")
+        })
+    return partners
+
+@api_router.put("/admin/assign-delivery/{order_id}")
+async def admin_assign_delivery(request: Request, order_id: str, body: AssignDeliveryRequest):
+    await get_admin_user(request)
+    partner = await db.users.find_one({"_id": ObjectId(body.delivery_partner_id), "role": "delivery"})
+    if not partner:
+        raise HTTPException(status_code=404, detail="Delivery partner not found")
+    await db.orders.update_one(
+        {"id": order_id},
+        {"$set": {
+            "delivery_partner_id": str(partner["_id"]),
+            "delivery_partner_name": partner.get("name", ""),
+            "delivery_partner_phone": partner.get("phone", ""),
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    return {"message": f"Assigned to {partner.get('name', '')}"}
 
 # ===================== INCLUDE ROUTER & MIDDLEWARE =====================
 

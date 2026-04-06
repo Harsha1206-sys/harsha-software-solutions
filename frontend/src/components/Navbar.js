@@ -53,6 +53,11 @@ export default function Navbar() {
                 Dashboard
               </Link>
             )}
+            {user && user.role === "delivery" && (
+              <Link to="/delivery" data-testid="nav-delivery" className="text-sm font-medium text-[#8C7A6B] hover:text-[#D35D47] transition-colors duration-200">
+                My Deliveries
+              </Link>
+            )}
           </nav>
 
           {/* Right side */}
@@ -88,6 +93,11 @@ export default function Navbar() {
                   {user.role === "customer" && (
                     <DropdownMenuItem data-testid="dropdown-orders" onClick={() => navigate("/my-orders")} className="cursor-pointer">
                       <LayoutDashboard className="w-4 h-4 mr-2" />My Orders
+                    </DropdownMenuItem>
+                  )}
+                  {user.role === "delivery" && (
+                    <DropdownMenuItem data-testid="dropdown-deliveries" onClick={() => navigate("/delivery")} className="cursor-pointer">
+                      <LayoutDashboard className="w-4 h-4 mr-2" />My Deliveries
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuSeparator className="bg-[#E6E2D8]" />
@@ -129,6 +139,9 @@ export default function Navbar() {
               )}
               {user && user.role === "admin" && (
                 <Link to="/admin" onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-xl text-sm font-medium text-[#3C4A3E] hover:bg-[#F3EFEA]">Dashboard</Link>
+              )}
+              {user && user.role === "delivery" && (
+                <Link to="/delivery" onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-xl text-sm font-medium text-[#3C4A3E] hover:bg-[#F3EFEA]">My Deliveries</Link>
               )}
               {!user && (
                 <>

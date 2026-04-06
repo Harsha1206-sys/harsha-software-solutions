@@ -78,6 +78,10 @@ export default function RegisterPage() {
             Already have an account?{" "}
             <Link to="/login" data-testid="register-to-login" className="text-[#D35D47] font-semibold hover:underline">Sign In</Link>
           </p>
+          <p className="text-center text-sm text-[#8C7A6B]">
+            Want to deliver?{" "}
+            <Link to="/delivery/register" data-testid="register-to-delivery" className="text-[#8A9A5B] font-semibold hover:underline">Join as Delivery Partner</Link>
+          </p>
         </form>
       </div>
     </div>

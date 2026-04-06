@@ -11,7 +11,9 @@ class CloudKitchenAPITester:
         self.tests_passed = 0
         self.admin_token = None
         self.customer_token = None
+        self.delivery_token = None
         self.test_order_id = None
+        self.delivery_partner_id = None
 
     def run_test(self, name, method, endpoint, expected_status, data=None, auth_type=None):
         """Run a single API test"""
@@ -23,6 +25,8 @@ class CloudKitchenAPITester:
             headers['Authorization'] = f'Bearer {self.admin_token}'
         elif auth_type == "customer" and self.customer_token:
             headers['Authorization'] = f'Bearer {self.customer_token}'
+        elif auth_type == "delivery" and self.delivery_token:
+            headers['Authorization'] = f'Bearer {self.delivery_token}'
 
         self.tests_run += 1
         print(f"\n🔍 Testing {name}...")
@@ -259,6 +263,147 @@ class CloudKitchenAPITester:
         }
         self.run_test("Create Order Without Auth", "POST", "orders", 401, order_data)
 
+    def test_delivery_partner_registration(self):
+        """Test delivery partner registration and login"""
+        print("\n" + "="*50)
+        print("TESTING DELIVERY PARTNER REGISTRATION")
+        print("="*50)
+        
+        # Test delivery partner registration
+        delivery_data = {
+            "name": "Test Delivery Partner",
+            "email": "testdelivery@example.com",
+            "password": "delivery123",
+            "phone": "+1234567890",
+            "vehicle_type": "bike"
+        }
+        success, response = self.run_test("Delivery Partner Registration", "POST", "auth/register-delivery", 200, delivery_data)
+        if success:
+            print(f"   Delivery partner registered: {response.get('email')}")
+            self.delivery_partner_id = response.get('_id')
+        
+        # Test delivery partner login
+        login_data = {"email": "testdelivery@example.com", "password": "delivery123"}
+        success, response = self.run_test("Delivery Partner Login", "POST", "auth/login", 200, login_data)
+        if success and response.get('role') == 'delivery':
+            print(f"   Delivery partner logged in: {response.get('email')}")
+            if 'access_token' in self.session.cookies:
+                print("   ✅ Delivery access token cookie set")
+        
+        # Test existing delivery partner login (Ravi)
+        ravi_data = {"email": "ravi@delivery.com", "password": "ravi123"}
+        success, response = self.run_test("Existing Delivery Partner Login", "POST", "auth/login", 200, ravi_data)
+        if success and response.get('role') == 'delivery':
+            print(f"   Existing delivery partner logged in: {response.get('email')}")
+
+    def test_delivery_partner_endpoints(self):
+        """Test delivery partner specific endpoints"""
+        print("\n" + "="*50)
+        print("TESTING DELIVERY PARTNER ENDPOINTS")
+        print("="*50)
+        
+        # Login as delivery partner first
+        login_data = {"email": "ravi@delivery.com", "password": "ravi123"}
+        success, _ = self.run_test("Delivery Login for Tests", "POST", "auth/login", 200, login_data)
+        
+        if not success:
+            print("❌ Cannot test delivery endpoints - delivery login failed")
+            return
+        
+        # Test get available orders
+        success, orders = self.run_test("Get Available Orders", "GET", "delivery/available-orders", 200)
+        if success:
+            print(f"   Found {len(orders)} available orders")
+        
+        # Test get my orders
+        success, my_orders = self.run_test("Get My Orders", "GET", "delivery/my-orders", 200)
+        if success:
+            print(f"   Found {len(my_orders)} assigned orders")
+        
+        # Test get earnings
+        success, earnings = self.run_test("Get Delivery Earnings", "GET", "delivery/earnings", 200)
+        if success:
+            print(f"   Total earnings: ₹{earnings.get('total_earnings', 0)}")
+            print(f"   Today earnings: ₹{earnings.get('today_earnings', 0)}")
+            print(f"   Total deliveries: {earnings.get('total_deliveries', 0)}")
+        
+        # Test get delivery history
+        success, history = self.run_test("Get Delivery History", "GET", "delivery/history", 200)
+        if success:
+            print(f"   Found {len(history)} completed deliveries")
+        
+        # Test pick order (if available orders exist)
+        if success and orders and len(orders) > 0:
+            test_order_id = orders[0]['id']
+            success, response = self.run_test("Pick Order", "POST", f"delivery/pick-order/{test_order_id}", 200)
+            if success:
+                print(f"   Successfully picked order: {test_order_id}")
+                
+                # Test update status to out_for_delivery
+                status_data = {"order_status": "out_for_delivery"}
+                success, response = self.run_test("Update Status to Out for Delivery", "PUT", f"delivery/update-status/{test_order_id}", 200, status_data)
+                if success:
+                    print(f"   Order status updated to out_for_delivery")
+                
+                # Test update status to delivered
+                status_data = {"order_status": "delivered"}
+                success, response = self.run_test("Update Status to Delivered", "PUT", f"delivery/update-status/{test_order_id}", 200, status_data)
+                if success:
+                    print(f"   Order status updated to delivered")
+
+    def test_admin_delivery_management(self):
+        """Test admin delivery partner management"""
+        print("\n" + "="*50)
+        print("TESTING ADMIN DELIVERY MANAGEMENT")
+        print("="*50)
+        
+        # Login as admin
+        admin_data = {"email": "admin@homekitchen.com", "password": "admin123"}
+        success, _ = self.run_test("Admin Login for Delivery Tests", "POST", "auth/login", 200, admin_data)
+        
+        if not success:
+            print("❌ Cannot test admin delivery endpoints - admin login failed")
+            return
+        
+        # Test get delivery partners
+        success, partners = self.run_test("Get Delivery Partners", "GET", "admin/delivery-partners", 200)
+        if success:
+            print(f"   Found {len(partners)} delivery partners")
+            if partners:
+                self.delivery_partner_id = partners[0]['id']
+        
+        # Test assign delivery partner to order (if we have both)
+        if self.test_order_id and self.delivery_partner_id:
+            assign_data = {"delivery_partner_id": self.delivery_partner_id}
+            success, response = self.run_test("Assign Delivery Partner", "PUT", f"admin/assign-delivery/{self.test_order_id}", 200, assign_data)
+            if success:
+                print(f"   Successfully assigned delivery partner to order")
+
+    def test_delivery_error_cases(self):
+        """Test delivery partner error cases"""
+        print("\n" + "="*50)
+        print("TESTING DELIVERY ERROR CASES")
+        print("="*50)
+        
+        # Test delivery endpoints without auth
+        self.run_test("Get Available Orders Without Auth", "GET", "delivery/available-orders", 401)
+        self.run_test("Get My Orders Without Auth", "GET", "delivery/my-orders", 401)
+        self.run_test("Get Earnings Without Auth", "GET", "delivery/earnings", 401)
+        
+        # Test pick non-existent order
+        login_data = {"email": "ravi@delivery.com", "password": "ravi123"}
+        self.run_test("Delivery Login for Error Tests", "POST", "auth/login", 200, login_data)
+        self.run_test("Pick Non-existent Order", "POST", "delivery/pick-order/invalid-id", 404)
+        
+        # Test update status of non-existent order
+        status_data = {"order_status": "delivered"}
+        self.run_test("Update Status Non-existent Order", "PUT", "delivery/update-status/invalid-id", 404, status_data)
+        
+        # Test invalid status update
+        if self.test_order_id:
+            invalid_status = {"order_status": "invalid_status"}
+            self.run_test("Invalid Status Update", "PUT", f"delivery/update-status/{self.test_order_id}", 400, invalid_status)
+
 def main():
     print("🍽️  Cloud Kitchen API Testing Started")
     print("="*60)
@@ -268,9 +413,13 @@ def main():
     # Run all test suites
     tester.test_public_endpoints()
     tester.test_auth_endpoints()
+    tester.test_delivery_partner_registration()
     tester.test_order_endpoints()
     tester.test_admin_endpoints()
+    tester.test_delivery_partner_endpoints()
+    tester.test_admin_delivery_management()
     tester.test_error_cases()
+    tester.test_delivery_error_cases()
     
     # Print final results
     print("\n" + "="*60)

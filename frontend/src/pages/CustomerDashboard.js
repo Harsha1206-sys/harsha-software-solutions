@@ -96,6 +96,19 @@ export default function CustomerDashboard() {
                   <span className="text-base font-bold text-[#D35D47]">&#8377;{order.total_amount.toFixed(0)}</span>
                 </div>
 
+                {/* Delivery Partner Info */}
+                {order.delivery_partner_name && (
+                  <div className="mt-3 pt-3 border-t border-[#E6E2D8] flex items-center gap-2">
+                    <Truck className="w-4 h-4 text-[#8A9A5B]" />
+                    <span className="text-xs text-[#3C4A3E]">
+                      <span className="font-semibold">{order.delivery_partner_name}</span>
+                      {order.delivery_partner_phone && (
+                        <a href={`tel:${order.delivery_partner_phone}`} className="text-[#D35D47] ml-1 hover:underline">{order.delivery_partner_phone}</a>
+                      )}
+                    </span>
+                  </div>
+                )}
+
                 {/* Status Progress */}
                 {order.order_status !== "cancelled" && (
                   <div className="mt-4 pt-3 border-t border-[#E6E2D8]">

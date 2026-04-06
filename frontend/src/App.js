@@ -13,6 +13,8 @@ import RegisterPage from "./pages/RegisterPage";
 import CheckoutSuccessPage from "./pages/CheckoutSuccessPage";
 import CustomerDashboard from "./pages/CustomerDashboard";
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import DeliveryDashboard from "./pages/DeliveryDashboard";
+import DeliveryRegisterPage from "./pages/DeliveryRegisterPage";
 
 function ProtectedRoute({ children, role }) {
   const { user, loading } = useAuth();
@@ -39,6 +41,8 @@ function AppRoutes() {
       <Route path="/checkout/success" element={<><Navbar /><CheckoutSuccessPage /></>} />
       <Route path="/my-orders" element={<ProtectedRoute role="customer"><Navbar /><CustomerDashboard /></ProtectedRoute>} />
       <Route path="/admin" element={<ProtectedRoute role="admin"><Navbar /><AdminDashboard /></ProtectedRoute>} />
+      <Route path="/delivery" element={<ProtectedRoute role="delivery"><Navbar /><DeliveryDashboard /></ProtectedRoute>} />
+      <Route path="/delivery/register" element={<DeliveryRegisterPage />} />
     </Routes>
   );
 }

@@ -26,6 +26,7 @@ export default function AdminDashboard() {
   const [categories, setCategories] = useState([]);
   const [zones, setZones] = useState([]);
   const [reviews, setReviews] = useState([]);
+  const [deliveryPartners, setDeliveryPartners] = useState([]);
   const [statusFilter, setStatusFilter] = useState("");
 
   const fetchData = () => {
@@ -35,6 +36,7 @@ export default function AdminDashboard() {
     ax.get("/categories").then(r => setCategories(r.data)).catch(() => {});
     ax.get("/delivery-zones").then(r => setZones(r.data)).catch(() => {});
     ax.get("/reviews").then(r => setReviews(r.data)).catch(() => {});
+    ax.get("/admin/delivery-partners").then(r => setDeliveryPartners(r.data)).catch(() => {});
   };
 
   useEffect(() => { fetchData(); }, []);
@@ -64,7 +66,7 @@ export default function AdminDashboard() {
               { icon: ClipboardList, label: "Total Orders", value: stats.total_orders, color: "#D35D47" },
               { icon: Package, label: "Pending", value: stats.pending_orders, color: "#E5A93D" },
               { icon: DollarSign, label: "Revenue", value: `\u20B9${stats.total_revenue.toFixed(0)}`, color: "#6B8E4E" },
-              { icon: Users, label: "Customers", value: stats.total_customers, color: "#8A9A5B" },
+              { icon: Truck, label: "Delivery Partners", value: stats.total_delivery_partners || 0, color: "#8A9A5B" },
             ].map(s => (
               <div key={s.label} className="bg-[#FDFBF7] border border-[#E6E2D8] rounded-2xl p-4 transition-all duration-300 hover:shadow-sm hover:-translate-y-0.5">
                 <div className="flex items-center gap-3">
@@ -86,7 +88,8 @@ export default function AdminDashboard() {
           <TabsList className="bg-[#F3EFEA] rounded-xl p-1">
             <TabsTrigger data-testid="tab-orders" value="orders" className="rounded-lg text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-[#D35D47]">Orders</TabsTrigger>
             <TabsTrigger data-testid="tab-menu" value="menu" className="rounded-lg text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-[#D35D47]">Menu</TabsTrigger>
-            <TabsTrigger data-testid="tab-zones" value="zones" className="rounded-lg text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-[#D35D47]">Delivery Zones</TabsTrigger>
+            <TabsTrigger data-testid="tab-zones" value="zones" className="rounded-lg text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-[#D35D47]">Zones</TabsTrigger>
+            <TabsTrigger data-testid="tab-delivery-partners" value="delivery" className="rounded-lg text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-[#D35D47]">Delivery</TabsTrigger>
             <TabsTrigger data-testid="tab-reviews" value="reviews" className="rounded-lg text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-[#D35D47]">Reviews</TabsTrigger>
           </TabsList>
 
@@ -140,6 +143,20 @@ export default function AdminDashboard() {
                         )}
                       </div>
                     </div>
+                    {/* Delivery Partner Assignment */}
+                    {order.order_status !== "cancelled" && order.order_status !== "delivered" && (
+                      <div className="mt-3 pt-3 border-t border-[#E6E2D8] flex items-center gap-3">
+                        <Truck className="w-4 h-4 text-[#8A9A5B] flex-shrink-0" />
+                        {order.delivery_partner_name ? (
+                          <span className="text-xs text-[#3C4A3E]">
+                            <span className="font-semibold">{order.delivery_partner_name}</span>
+                            {order.delivery_partner_phone && <span className="text-[#8C7A6B]"> ({order.delivery_partner_phone})</span>}
+                          </span>
+                        ) : (
+                          <AssignPartnerDropdown orderId={order.id} partners={deliveryPartners} onRefresh={fetchData} />
+                        )}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -154,6 +171,44 @@ export default function AdminDashboard() {
           {/* Zones Tab */}
           <TabsContent value="zones" className="space-y-4">
             <ZoneManager zones={zones} onRefresh={fetchData} />
+          </TabsContent>
+
+          {/* Delivery Partners Tab */}
+          <TabsContent value="delivery" className="space-y-4">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-[#3C4A3E]" style={{ fontFamily: "'Cormorant Garamond', serif" }}>
+                Delivery Partners ({deliveryPartners.length})
+              </h3>
+              <a href="/delivery/register" target="_blank" rel="noopener noreferrer">
+                <Button data-testid="invite-delivery-btn" variant="outline" className="rounded-xl border-[#8A9A5B] text-[#8A9A5B] hover:bg-[#8A9A5B]/10 text-xs">
+                  <Plus className="w-4 h-4 mr-1" />Invite Partner
+                </Button>
+              </a>
+            </div>
+            {deliveryPartners.length === 0 ? (
+              <div className="text-center py-16 bg-[#FDFBF7] border border-[#E6E2D8] rounded-2xl">
+                <Truck className="w-12 h-12 text-[#E6E2D8] mx-auto mb-3" />
+                <p className="text-[#8C7A6B]">No delivery partners yet</p>
+                <p className="text-xs text-[#8C7A6B] mt-1">Share the registration link: <span className="text-[#D35D47] font-mono">/delivery/register</span></p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {deliveryPartners.map(p => (
+                  <div key={p.id} data-testid={`partner-${p.id}`} className="flex items-center gap-3 p-4 bg-[#FDFBF7] border border-[#E6E2D8] rounded-2xl">
+                    <div className="p-2 rounded-xl bg-[#8A9A5B]/10">
+                      <Truck className="w-5 h-5 text-[#8A9A5B]" />
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="text-sm font-semibold text-[#3C4A3E]">{p.name}</h4>
+                      <p className="text-xs text-[#8C7A6B]">{p.phone} &middot; {p.vehicle_type} &middot; {p.email}</p>
+                    </div>
+                    <Badge className={`rounded-full text-[9px] font-bold ${p.is_available ? "bg-[#6B8E4E]/20 text-[#6B8E4E]" : "bg-[#E5A93D]/20 text-[#D69F3A]"}`}>
+                      {p.is_available ? "Available" : "Busy"}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            )}
           </TabsContent>
 
           {/* Reviews Tab */}
@@ -353,5 +408,38 @@ function ZoneManager({ zones, onRefresh }) {
         ))}
       </div>
     </>
+  );
+}
+
+
+// =================== Assign Partner Dropdown ===================
+function AssignPartnerDropdown({ orderId, partners, onRefresh }) {
+  const [assigning, setAssigning] = useState(false);
+
+  const assign = async (partnerId) => {
+    setAssigning(true);
+    try {
+      await ax.put(`/admin/assign-delivery/${orderId}`, { delivery_partner_id: partnerId });
+      toast.success("Delivery partner assigned");
+      onRefresh();
+    } catch { toast.error("Failed to assign"); }
+    setAssigning(false);
+  };
+
+  if (partners.length === 0) {
+    return <span className="text-xs text-[#8C7A6B]">No delivery partners available</span>;
+  }
+
+  return (
+    <Select onValueChange={assign} disabled={assigning}>
+      <SelectTrigger data-testid={`assign-partner-${orderId}`} className="h-7 rounded-lg border-[#E6E2D8] bg-[#FAF9F6] text-xs w-48">
+        <SelectValue placeholder={assigning ? "Assigning..." : "Assign delivery partner"} />
+      </SelectTrigger>
+      <SelectContent className="rounded-xl border-[#E6E2D8] bg-[#FDFBF7]">
+        {partners.map(p => (
+          <SelectItem key={p.id} value={p.id} className="text-xs">{p.name} ({p.vehicle_type})</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
