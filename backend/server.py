@@ -370,7 +370,7 @@ async def create_order(request: Request, body: OrderCreate):
         if zone and zone.get("is_active"):
             delivery_fee = zone.get("delivery_fee", 0.0)
             if subtotal < zone.get("min_order", 0):
-                raise HTTPException(status_code=400, detail=f"Minimum order for this zone is ${zone['min_order']}")
+                raise HTTPException(status_code=400, detail=f"Minimum order for this zone is \u20B9{zone['min_order']}")
 
     total_amount = round(subtotal + delivery_fee, 2)
     order_id = str(uuid.uuid4())
@@ -407,7 +407,7 @@ async def create_order(request: Request, body: OrderCreate):
             stripe_checkout = StripeCheckout(api_key=stripe_api_key, webhook_url=webhook_url)
             checkout_request = CheckoutSessionRequest(
                 amount=float(total_amount),
-                currency="usd",
+                currency="inr",
                 success_url=success_url,
                 cancel_url=cancel_url,
                 metadata={"order_id": order_id, "user_id": str(user["_id"])}
@@ -420,7 +420,7 @@ async def create_order(request: Request, body: OrderCreate):
                 "order_id": order_id,
                 "user_id": str(user["_id"]),
                 "amount": float(total_amount),
-                "currency": "usd",
+                "currency": "inr",
                 "session_id": session.session_id,
                 "payment_status": "initiated",
                 "metadata": {"order_id": order_id},
@@ -666,11 +666,12 @@ async def startup():
     # Seed categories
     cat_count = await db.categories.count_documents({})
     if cat_count == 0:
+        ts = datetime.now(timezone.utc).isoformat()
         cats = [
-            {"id": "cat-meals", "name": "Home-cooked Meals", "description": "Authentic home-style meals made with love", "image_url": "https://images.unsplash.com/photo-1767065703603-fb0f524d0466?w=400", "created_at": datetime.now(timezone.utc).isoformat()},
-            {"id": "cat-snacks", "name": "Snacks", "description": "Crispy, crunchy and delicious snacks", "image_url": "https://images.unsplash.com/photo-1693835791992-ae0c42f7074d?w=400", "created_at": datetime.now(timezone.utc).isoformat()},
-            {"id": "cat-beverages", "name": "Beverages", "description": "Refreshing homemade drinks", "image_url": "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400", "created_at": datetime.now(timezone.utc).isoformat()},
-            {"id": "cat-desserts", "name": "Desserts", "description": "Sweet treats to end your meal", "image_url": "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=400", "created_at": datetime.now(timezone.utc).isoformat()},
+            {"id": "cat-tiffins", "name": "Tiffins", "description": "Fresh breakfast items - Idli, Dosa, Pesarattu & more", "image_url": "https://images.unsplash.com/photo-1668236499396-a62d2d1cb0cf?w=400", "created_at": ts},
+            {"id": "cat-lunch", "name": "Lunch", "description": "Hearty meals - Biryani, Thali, Rice & Curry", "image_url": "https://images.unsplash.com/photo-1756821753226-c0fc88056cf7?w=400", "created_at": ts},
+            {"id": "cat-dinner", "name": "Dinner", "description": "Light & filling dinners - Chapati, Fried Rice, Noodles", "image_url": "https://images.unsplash.com/photo-1606222651797-dc3116801261?w=400", "created_at": ts},
+            {"id": "cat-snacks", "name": "Snacks & Beverages", "description": "Samosa, Bajji, Chai & refreshing drinks", "image_url": "https://images.unsplash.com/photo-1730191843435-073792ba22bc?w=400", "created_at": ts},
         ]
         await db.categories.insert_many(cats)
         logger.info("Categories seeded")
@@ -678,29 +679,58 @@ async def startup():
     # Seed menu items
     item_count = await db.menu_items.count_documents({})
     if item_count == 0:
+        ts = datetime.now(timezone.utc).isoformat()
         items = [
-            {"id": str(uuid.uuid4()), "name": "Dal Tadka with Rice", "description": "Yellow lentils tempered with aromatic spices, served with steamed basmati rice", "price": 8.99, "category_id": "cat-meals", "image_url": "https://images.unsplash.com/photo-1767065703603-fb0f524d0466?w=400", "is_available": True, "is_veg": True, "prep_time": 25, "created_at": datetime.now(timezone.utc).isoformat()},
-            {"id": str(uuid.uuid4()), "name": "Paneer Butter Masala", "description": "Cottage cheese cubes in a rich, creamy tomato gravy", "price": 11.99, "category_id": "cat-meals", "image_url": "https://images.unsplash.com/photo-1765774011646-5169f3d39050?w=400", "is_available": True, "is_veg": True, "prep_time": 30, "created_at": datetime.now(timezone.utc).isoformat()},
-            {"id": str(uuid.uuid4()), "name": "Rajma Chawal", "description": "Kidney bean curry with aromatic rice - the ultimate comfort food", "price": 7.99, "category_id": "cat-meals", "image_url": "https://images.unsplash.com/photo-1767065703603-fb0f524d0466?w=400", "is_available": True, "is_veg": True, "prep_time": 25, "created_at": datetime.now(timezone.utc).isoformat()},
-            {"id": str(uuid.uuid4()), "name": "Chicken Biryani", "description": "Fragrant basmati rice layered with tender chicken and aromatic spices", "price": 13.99, "category_id": "cat-meals", "image_url": "https://images.unsplash.com/photo-1765774011646-5169f3d39050?w=400", "is_available": True, "is_veg": False, "prep_time": 40, "created_at": datetime.now(timezone.utc).isoformat()},
-            {"id": str(uuid.uuid4()), "name": "Samosa (2 pcs)", "description": "Crispy pastry filled with spiced potatoes and peas", "price": 3.99, "category_id": "cat-snacks", "image_url": "https://images.unsplash.com/photo-1760263051331-0e4d3dafc9ff?w=400", "is_available": True, "is_veg": True, "prep_time": 15, "created_at": datetime.now(timezone.utc).isoformat()},
-            {"id": str(uuid.uuid4()), "name": "Pakora Platter", "description": "Assorted vegetable fritters with mint chutney", "price": 5.99, "category_id": "cat-snacks", "image_url": "https://images.unsplash.com/photo-1693835791992-ae0c42f7074d?w=400", "is_available": True, "is_veg": True, "prep_time": 15, "created_at": datetime.now(timezone.utc).isoformat()},
-            {"id": str(uuid.uuid4()), "name": "Aloo Tikki", "description": "Crispy potato patties with tangy tamarind chutney", "price": 4.49, "category_id": "cat-snacks", "image_url": "https://images.unsplash.com/photo-1760263051331-0e4d3dafc9ff?w=400", "is_available": True, "is_veg": True, "prep_time": 10, "created_at": datetime.now(timezone.utc).isoformat()},
-            {"id": str(uuid.uuid4()), "name": "Masala Chai", "description": "Authentic Indian spiced tea with milk", "price": 2.49, "category_id": "cat-beverages", "image_url": "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400", "is_available": True, "is_veg": True, "prep_time": 5, "created_at": datetime.now(timezone.utc).isoformat()},
-            {"id": str(uuid.uuid4()), "name": "Mango Lassi", "description": "Creamy yogurt smoothie with fresh mango pulp", "price": 3.99, "category_id": "cat-beverages", "image_url": "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400", "is_available": True, "is_veg": True, "prep_time": 5, "created_at": datetime.now(timezone.utc).isoformat()},
-            {"id": str(uuid.uuid4()), "name": "Gulab Jamun (3 pcs)", "description": "Soft milk dumplings soaked in rose-flavored sugar syrup", "price": 4.99, "category_id": "cat-desserts", "image_url": "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=400", "is_available": True, "is_veg": True, "prep_time": 10, "created_at": datetime.now(timezone.utc).isoformat()},
-            {"id": str(uuid.uuid4()), "name": "Gajar Ka Halwa", "description": "Warm carrot pudding garnished with nuts", "price": 5.49, "category_id": "cat-desserts", "image_url": "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=400", "is_available": True, "is_veg": True, "prep_time": 15, "created_at": datetime.now(timezone.utc).isoformat()},
+            # === TIFFINS (Breakfast) ===
+            {"id": str(uuid.uuid4()), "name": "Idli (4 pcs)", "description": "Soft steamed rice cakes served with sambar and coconut chutney", "price": 30.0, "category_id": "cat-tiffins", "image_url": "https://images.unsplash.com/photo-1668236499396-a62d2d1cb0cf?w=400", "is_available": True, "is_veg": True, "prep_time": 10, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Plain Dosa", "description": "Crispy golden rice & lentil crepe with chutneys and sambar", "price": 40.0, "category_id": "cat-tiffins", "image_url": "https://images.unsplash.com/photo-1743517894265-c86ab035adef?w=400", "is_available": True, "is_veg": True, "prep_time": 10, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Masala Dosa", "description": "Crispy dosa stuffed with spiced potato filling, served with chutneys", "price": 50.0, "category_id": "cat-tiffins", "image_url": "https://images.unsplash.com/photo-1743615467204-8fdaa85ff2db?w=400", "is_available": True, "is_veg": True, "prep_time": 15, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Pesarattu", "description": "Andhra special green moong dal dosa, healthy and protein-rich", "price": 45.0, "category_id": "cat-tiffins", "image_url": "https://images.unsplash.com/photo-1694849789325-914b71ab4075?w=400", "is_available": True, "is_veg": True, "prep_time": 12, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Upma", "description": "Semolina cooked with vegetables, mustard seeds and curry leaves", "price": 35.0, "category_id": "cat-tiffins", "image_url": "https://images.unsplash.com/photo-1666251214695-405f673b396a?w=400", "is_available": True, "is_veg": True, "prep_time": 10, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Puri with Curry (4 pcs)", "description": "Fluffy deep-fried bread served with spicy potato curry", "price": 50.0, "category_id": "cat-tiffins", "image_url": "https://images.unsplash.com/photo-1605719161691-5d9771fc144f?w=400", "is_available": True, "is_veg": True, "prep_time": 15, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Vada (3 pcs)", "description": "Crispy lentil donuts served with sambar and chutney", "price": 35.0, "category_id": "cat-tiffins", "image_url": "https://images.unsplash.com/photo-1730191843435-073792ba22bc?w=400", "is_available": True, "is_veg": True, "prep_time": 10, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Mysore Bajji (5 pcs)", "description": "Spicy gram flour fritters with onions and green chillies", "price": 40.0, "category_id": "cat-tiffins", "image_url": "https://images.unsplash.com/photo-1730191843435-073792ba22bc?w=400", "is_available": True, "is_veg": True, "prep_time": 10, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Poha", "description": "Flattened rice with peanuts, onions, and turmeric - light and tasty", "price": 30.0, "category_id": "cat-tiffins", "image_url": "https://images.unsplash.com/photo-1742281258189-3b933879867a?w=400", "is_available": True, "is_veg": True, "prep_time": 8, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Rava Dosa", "description": "Instant crispy semolina dosa with onions and green chillies", "price": 50.0, "category_id": "cat-tiffins", "image_url": "https://images.unsplash.com/photo-1708146464361-5c5ce4f9abb6?w=400", "is_available": True, "is_veg": True, "prep_time": 12, "created_at": ts},
+            # === LUNCH ===
+            {"id": str(uuid.uuid4()), "name": "Rice with Dal", "description": "Steamed rice with home-style dal tadka and pickle", "price": 60.0, "category_id": "cat-lunch", "image_url": "https://images.unsplash.com/photo-1756821753226-c0fc88056cf7?w=400", "is_available": True, "is_veg": True, "prep_time": 20, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Sambar Rice", "description": "Tangy lentil-vegetable stew mixed with rice - Andhra comfort food", "price": 70.0, "category_id": "cat-lunch", "image_url": "https://images.unsplash.com/photo-1666251214795-a1296307d29c?w=400", "is_available": True, "is_veg": True, "prep_time": 20, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Veg Biryani", "description": "Fragrant basmati rice layered with mixed vegetables and spices", "price": 80.0, "category_id": "cat-lunch", "image_url": "https://images.unsplash.com/photo-1599043513900-ed6fe01d3833?w=400", "is_available": True, "is_veg": True, "prep_time": 30, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Chicken Biryani", "description": "Aromatic Guntur-style chicken biryani with boiled egg and raita", "price": 120.0, "category_id": "cat-lunch", "image_url": "https://images.unsplash.com/photo-1644677867331-03f28942e35c?w=400", "is_available": True, "is_veg": False, "prep_time": 35, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Mutton Biryani", "description": "Slow-cooked tender mutton with fragrant basmati rice and spices", "price": 150.0, "category_id": "cat-lunch", "image_url": "https://images.unsplash.com/photo-1752673508949-f4aeeaef75f0?w=400", "is_available": True, "is_veg": False, "prep_time": 45, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Chicken Curry Rice", "description": "Spicy Andhra chicken curry served with steamed rice and pickle", "price": 100.0, "category_id": "cat-lunch", "image_url": "https://images.unsplash.com/photo-1756821753095-64134f5c0c5c?w=400", "is_available": True, "is_veg": False, "prep_time": 25, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Curd Rice", "description": "Cool yogurt rice with tempering - perfect for hot afternoons", "price": 50.0, "category_id": "cat-lunch", "image_url": "https://images.unsplash.com/photo-1666251214695-405f673b396a?w=400", "is_available": True, "is_veg": True, "prep_time": 10, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Veg Thali", "description": "Complete meal - Rice, dal, sambar, rasam, curry, curd, papad & pickle", "price": 80.0, "category_id": "cat-lunch", "image_url": "https://images.pexels.com/photos/32797056/pexels-photo-32797056.jpeg?auto=compress&cs=tinysrgb&w=400", "is_available": True, "is_veg": True, "prep_time": 25, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Non-Veg Thali", "description": "Full meal with chicken curry, rice, dal, rasam, curd & papad", "price": 120.0, "category_id": "cat-lunch", "image_url": "https://images.pexels.com/photos/36885763/pexels-photo-36885763.jpeg?auto=compress&cs=tinysrgb&w=400", "is_available": True, "is_veg": False, "prep_time": 30, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Pulihora (Tamarind Rice)", "description": "Tangy tamarind rice with peanuts - classic Andhra prasadam", "price": 60.0, "category_id": "cat-lunch", "image_url": "https://images.unsplash.com/photo-1599043513900-ed6fe01d3833?w=400", "is_available": True, "is_veg": True, "prep_time": 15, "created_at": ts},
+            # === DINNER ===
+            {"id": str(uuid.uuid4()), "name": "Chapati with Curry (4 pcs)", "description": "Soft wheat chapatis served with seasonal vegetable curry", "price": 60.0, "category_id": "cat-dinner", "image_url": "https://images.unsplash.com/photo-1606222651797-dc3116801261?w=400", "is_available": True, "is_veg": True, "prep_time": 20, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Veg Fried Rice", "description": "Wok-tossed rice with fresh vegetables and soy sauce", "price": 70.0, "category_id": "cat-dinner", "image_url": "https://images.unsplash.com/photo-1701566619911-2dcb1e29b1dc?w=400", "is_available": True, "is_veg": True, "prep_time": 15, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Chicken Fried Rice", "description": "Flavourful fried rice with tender chicken pieces and vegetables", "price": 90.0, "category_id": "cat-dinner", "image_url": "https://images.unsplash.com/photo-1664334997118-e1c97d438997?w=400", "is_available": True, "is_veg": False, "prep_time": 15, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Veg Noodles", "description": "Stir-fried noodles with vegetables and Indo-Chinese spices", "price": 60.0, "category_id": "cat-dinner", "image_url": "https://images.unsplash.com/photo-1749409247614-ed616a5bf223?w=400", "is_available": True, "is_veg": True, "prep_time": 12, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Chicken Noodles", "description": "Spicy noodles with chicken and vegetables - Indo-Chinese style", "price": 80.0, "category_id": "cat-dinner", "image_url": "https://images.unsplash.com/photo-1749409247614-ed616a5bf223?w=400", "is_available": True, "is_veg": False, "prep_time": 15, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Roti with Dal (3 pcs)", "description": "Soft rotis served with homemade dal fry - light dinner option", "price": 50.0, "category_id": "cat-dinner", "image_url": "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400", "is_available": True, "is_veg": True, "prep_time": 15, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Pongal", "description": "Comforting rice & lentil dish with ghee, pepper and cashews", "price": 50.0, "category_id": "cat-dinner", "image_url": "https://images.unsplash.com/photo-1739242852991-230bbf77f7eb?w=400", "is_available": True, "is_veg": True, "prep_time": 15, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Egg Fried Rice", "description": "Simple and delicious egg fried rice with spring onions", "price": 70.0, "category_id": "cat-dinner", "image_url": "https://images.unsplash.com/photo-1664334997118-e1c97d438997?w=400", "is_available": True, "is_veg": False, "prep_time": 12, "created_at": ts},
+            # === SNACKS & BEVERAGES ===
+            {"id": str(uuid.uuid4()), "name": "Samosa (2 pcs)", "description": "Crispy pastry filled with spiced potatoes and peas", "price": 20.0, "category_id": "cat-snacks", "image_url": "https://images.unsplash.com/photo-1730191843435-073792ba22bc?w=400", "is_available": True, "is_veg": True, "prep_time": 10, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Mirchi Bajji (4 pcs)", "description": "Guntur special - stuffed green chilli fritters, spicy & crunchy", "price": 30.0, "category_id": "cat-snacks", "image_url": "https://images.unsplash.com/photo-1730191843435-073792ba22bc?w=400", "is_available": True, "is_veg": True, "prep_time": 10, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Punugulu (6 pcs)", "description": "Fluffy deep-fried rice batter balls served with chutney", "price": 30.0, "category_id": "cat-snacks", "image_url": "https://images.unsplash.com/photo-1730191843435-073792ba22bc?w=400", "is_available": True, "is_veg": True, "prep_time": 10, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Masala Chai", "description": "Hot and refreshing Andhra-style tea with spices", "price": 15.0, "category_id": "cat-snacks", "image_url": "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400", "is_available": True, "is_veg": True, "prep_time": 5, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Buttermilk (Majjiga)", "description": "Cool spiced buttermilk with curry leaves - perfect summer drink", "price": 15.0, "category_id": "cat-snacks", "image_url": "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400", "is_available": True, "is_veg": True, "prep_time": 5, "created_at": ts},
         ]
         await db.menu_items.insert_many(items)
         logger.info("Menu items seeded")
 
-    # Seed delivery zones
+    # Seed delivery zones - Guntur & Krishna districts
     zone_count = await db.delivery_zones.count_documents({})
     if zone_count == 0:
+        ts = datetime.now(timezone.utc).isoformat()
         zones = [
-            {"id": str(uuid.uuid4()), "name": "Nearby (0-2 km)", "description": "Within 2 km radius", "delivery_fee": 0.0, "min_order": 5.0, "is_active": True, "created_at": datetime.now(timezone.utc).isoformat()},
-            {"id": str(uuid.uuid4()), "name": "Medium (2-5 km)", "description": "2-5 km radius", "delivery_fee": 2.0, "min_order": 10.0, "is_active": True, "created_at": datetime.now(timezone.utc).isoformat()},
-            {"id": str(uuid.uuid4()), "name": "Far (5-10 km)", "description": "5-10 km radius", "delivery_fee": 4.0, "min_order": 15.0, "is_active": True, "created_at": datetime.now(timezone.utc).isoformat()},
+            {"id": str(uuid.uuid4()), "name": "Guntur City (0-5 km)", "description": "Within Guntur city limits", "delivery_fee": 0.0, "min_order": 100.0, "is_active": True, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Vijayawada City (0-5 km)", "description": "Within Vijayawada city limits", "delivery_fee": 0.0, "min_order": 100.0, "is_active": True, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Nearby Areas (5-10 km)", "description": "Mangalagiri, Tadepalli, Tenali, Narasaraopet nearby", "delivery_fee": 30.0, "min_order": 200.0, "is_active": True, "created_at": ts},
+            {"id": str(uuid.uuid4()), "name": "Outskirts (10-15 km)", "description": "Ponnur, Sattenapalli, Machilipatnam, Nuzvid, Gudivada", "delivery_fee": 50.0, "min_order": 300.0, "is_active": True, "created_at": ts},
         ]
         await db.delivery_zones.insert_many(zones)
         logger.info("Delivery zones seeded")

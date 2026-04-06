@@ -63,7 +63,7 @@ export default function AdminDashboard() {
             {[
               { icon: ClipboardList, label: "Total Orders", value: stats.total_orders, color: "#D35D47" },
               { icon: Package, label: "Pending", value: stats.pending_orders, color: "#E5A93D" },
-              { icon: DollarSign, label: "Revenue", value: `$${stats.total_revenue.toFixed(2)}`, color: "#6B8E4E" },
+              { icon: DollarSign, label: "Revenue", value: `\u20B9${stats.total_revenue.toFixed(0)}`, color: "#6B8E4E" },
               { icon: Users, label: "Customers", value: stats.total_customers, color: "#8A9A5B" },
             ].map(s => (
               <div key={s.label} className="bg-[#FDFBF7] border border-[#E6E2D8] rounded-2xl p-4 transition-all duration-300 hover:shadow-sm hover:-translate-y-0.5">
@@ -114,11 +114,11 @@ export default function AdminDashboard() {
                       </div>
                       <div className="flex items-center gap-2">
                         <Badge className={`rounded-full text-[10px] font-bold uppercase tracking-wider px-3 py-1 ${STATUS_COLORS[order.order_status]}`}>{STATUS_LABELS[order.order_status]}</Badge>
-                        <span className="text-base font-bold text-[#D35D47]">${order.total_amount.toFixed(2)}</span>
+                        <span className="text-base font-bold text-[#D35D47]">&#8377;{order.total_amount.toFixed(0)}</span>
                       </div>
                     </div>
                     <div className="text-xs text-[#8C7A6B] mb-3 space-y-1">
-                      {order.items.map((it, i) => <span key={i} className="block">{it.name} x{it.quantity} - ${it.line_total.toFixed(2)}</span>)}
+                      {order.items.map((it, i) => <span key={i} className="block">{it.name} x{it.quantity} - &#8377;{it.line_total.toFixed(0)}</span>)}
                     </div>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1 text-xs text-[#8C7A6B]">
@@ -266,7 +266,7 @@ function MenuManager({ items, categories, onRefresh }) {
                 {!item.is_available && <Badge className="bg-[#C2412A]/10 text-[#C2412A] text-[9px] rounded-full">OFF</Badge>}
               </div>
               <p className="text-xs text-[#8C7A6B] truncate">{item.description}</p>
-              <p className="text-sm font-bold text-[#D35D47] mt-1">${item.price.toFixed(2)}</p>
+              <p className="text-sm font-bold text-[#D35D47] mt-1">&#8377;{item.price.toFixed(0)}</p>
             </div>
             <div className="flex flex-col gap-1">
               <Button data-testid={`edit-menu-${item.id}`} size="icon" variant="ghost" className="w-7 h-7 rounded-lg" onClick={() => openEdit(item)}><Pencil className="w-3 h-3" /></Button>
@@ -341,7 +341,7 @@ function ZoneManager({ zones, onRefresh }) {
               <div className="p-2 rounded-xl bg-[#8A9A5B]/10"><Truck className="w-5 h-5 text-[#8A9A5B]" /></div>
               <div>
                 <h4 className="text-sm font-semibold text-[#3C4A3E]">{z.name}</h4>
-                <p className="text-xs text-[#8C7A6B]">{z.description} &middot; Fee: ${z.delivery_fee.toFixed(2)} &middot; Min: ${z.min_order.toFixed(2)}</p>
+                <p className="text-xs text-[#8C7A6B]">{z.description} &middot; Fee: &#8377;{z.delivery_fee.toFixed(0)} &middot; Min: &#8377;{z.min_order.toFixed(0)}</p>
               </div>
             </div>
             <div className="flex items-center gap-2">

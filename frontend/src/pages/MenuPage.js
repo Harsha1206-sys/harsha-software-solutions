@@ -137,7 +137,7 @@ export default function MenuPage() {
                     <h3 className="text-lg font-semibold text-[#3C4A3E]" style={{ fontFamily: "'Cormorant Garamond', serif" }}>{item.name}</h3>
                     <p className="text-sm text-[#8C7A6B] mt-1 line-clamp-2">{item.description}</p>
                     <div className="flex items-center justify-between mt-4">
-                      <span className="text-xl font-bold text-[#D35D47]">${item.price.toFixed(2)}</span>
+              <span className="text-xl font-bold text-[#D35D47]">&#8377;{item.price.toFixed(0)}</span>
                       {item.is_available && (
                         qty > 0 ? (
                           <div className="flex items-center gap-2">

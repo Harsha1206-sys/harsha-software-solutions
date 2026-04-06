@@ -48,7 +48,7 @@ export default function CartPage() {
       return;
     }
     if (zone && cartTotal < zone.min_order) {
-      toast.error(`Minimum order for this zone is $${zone.min_order}`);
+      toast.error(`Minimum order for this zone is \u20B9${zone.min_order}`);
       return;
     }
 
@@ -118,7 +118,7 @@ export default function CartPage() {
                 <img src={item.image_url || "https://images.unsplash.com/photo-1767065703603-fb0f524d0466?w=200"} alt={item.name} className="w-20 h-20 rounded-xl object-cover flex-shrink-0" />
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-[#3C4A3E] text-sm">{item.name}</h3>
-                  <p className="text-[#D35D47] font-bold mt-1">${item.price.toFixed(2)}</p>
+                  <p className="text-[#D35D47] font-bold mt-1">&#8377;{item.price.toFixed(0)}</p>
                   <div className="flex items-center gap-3 mt-2">
                     <Button data-testid={`cart-minus-${item.id}`} size="icon" variant="outline" className="w-7 h-7 rounded-lg border-[#E6E2D8]" onClick={() => updateQuantity(item.id, item.quantity - 1)}>
                       <Minus className="w-3 h-3" />
@@ -133,7 +133,7 @@ export default function CartPage() {
                   <Button data-testid={`cart-remove-${item.id}`} size="icon" variant="ghost" className="w-7 h-7 text-[#C2412A] hover:bg-[#C2412A]/10 rounded-lg" onClick={() => removeItem(item.id)}>
                     <Trash2 className="w-4 h-4" />
                   </Button>
-                  <span className="text-sm font-bold text-[#3C4A3E]">${(item.price * item.quantity).toFixed(2)}</span>
+                  <span className="text-sm font-bold text-[#3C4A3E]">&#8377;{(item.price * item.quantity).toFixed(0)}</span>
                 </div>
               </div>
             ))}
@@ -161,7 +161,7 @@ export default function CartPage() {
                   <SelectContent className="rounded-xl border-[#E6E2D8] bg-[#FDFBF7]">
                     {zones.map((z) => (
                       <SelectItem key={z.id} value={z.id}>
-                        {z.name} {z.delivery_fee > 0 ? `(+$${z.delivery_fee.toFixed(2)})` : "(Free)"}
+                        {z.name} {z.delivery_fee > 0 ? `(+\u20B9${z.delivery_fee.toFixed(0)})` : "(Free)"}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -205,15 +205,15 @@ export default function CartPage() {
               <div className="pt-4 border-t border-[#E6E2D8] space-y-2">
                 <div className="flex justify-between text-sm text-[#8C7A6B]">
                   <span>Subtotal</span>
-                  <span>${cartTotal.toFixed(2)}</span>
+                  <span>&#8377;{cartTotal.toFixed(0)}</span>
                 </div>
                 <div className="flex justify-between text-sm text-[#8C7A6B]">
                   <span>Delivery Fee</span>
-                  <span>{deliveryFee === 0 ? "Free" : `$${deliveryFee.toFixed(2)}`}</span>
+                  <span>{deliveryFee === 0 ? "Free" : `\u20B9${deliveryFee.toFixed(0)}`}</span>
                 </div>
                 <div className="flex justify-between text-lg font-bold text-[#3C4A3E] pt-2 border-t border-[#E6E2D8]">
                   <span>Total</span>
-                  <span className="text-[#D35D47]">${grandTotal.toFixed(2)}</span>
+                  <span className="text-[#D35D47]">&#8377;{grandTotal.toFixed(0)}</span>
                 </div>
               </div>
 
@@ -223,7 +223,7 @@ export default function CartPage() {
                 disabled={placing}
                 className="w-full rounded-xl bg-[#D35D47] hover:bg-[#B04A3C] text-white font-semibold py-3 active:scale-95 transition-all duration-200"
               >
-                {placing ? "Placing Order..." : paymentMethod === "stripe" ? `Pay $${grandTotal.toFixed(2)}` : "Place Order (COD)"}
+                {placing ? "Placing Order..." : paymentMethod === "stripe" ? `Pay \u20B9${grandTotal.toFixed(0)}` : "Place Order (COD)"}
               </Button>
 
               {!user && (

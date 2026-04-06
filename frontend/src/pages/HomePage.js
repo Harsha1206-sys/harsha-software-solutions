@@ -35,7 +35,7 @@ export default function HomePage() {
               Taste the Warmth of Home
             </h1>
             <p className="text-base sm:text-lg text-[#F3EFEA]/90 leading-relaxed mb-8">
-              Authentic snacks and home-cooked meals prepared fresh daily, delivered straight from our family kitchen to your doorstep.
+              Authentic home-cooked meals and snacks from Guntur & Krishna districts, prepared fresh daily, delivered straight from our family kitchen to your doorstep.
             </p>
             <div className="flex flex-wrap gap-4">
               <Link to="/menu">
@@ -55,7 +55,7 @@ export default function HomePage() {
             {[
               { icon: Leaf, title: "Fresh Ingredients", desc: "Only the freshest ingredients from local markets" },
               { icon: Clock, title: "Quick Delivery", desc: "Hot meals delivered within 30-45 minutes" },
-              { icon: Truck, title: "Free Nearby Delivery", desc: "Free delivery for orders within 2 km" },
+              { icon: Truck, title: "Guntur & Krishna", desc: "Serving Guntur & Krishna districts only" },
             ].map((f, i) => (
               <div key={f.title} className={`flex items-start gap-4 p-6 rounded-2xl bg-[#FAF9F6] border border-[#E6E2D8] opacity-0 animate-fade-in-up stagger-${i + 1}`}>
                 <div className="p-3 rounded-xl bg-[#D35D47]/10">
@@ -141,7 +141,7 @@ export default function HomePage() {
                     <h3 className="text-base font-semibold text-[#3C4A3E]">{item.name}</h3>
                     <p className="text-sm text-[#8C7A6B] mt-1 line-clamp-2">{item.description}</p>
                     <div className="flex items-center justify-between mt-4">
-                      <span className="text-lg font-bold text-[#D35D47]">${item.price.toFixed(2)}</span>
+                      <span className="text-lg font-bold text-[#D35D47]">&#8377;{item.price.toFixed(0)}</span>
                       <Button
                         data-testid={`add-to-cart-${item.id}`}
                         onClick={() => addItem({ id: item.id, name: item.name, price: item.price, image_url: item.image_url })}

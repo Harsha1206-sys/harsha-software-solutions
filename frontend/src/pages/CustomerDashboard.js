@@ -84,7 +84,7 @@ export default function CustomerDashboard() {
                   {order.items.map((item, i) => (
                     <div key={i} className="flex justify-between text-sm">
                       <span className="text-[#3C4A3E]">{item.name} x{item.quantity}</span>
-                      <span className="text-[#8C7A6B]">${item.line_total.toFixed(2)}</span>
+                      <span className="text-[#8C7A6B]">&#8377;{item.line_total.toFixed(0)}</span>
                     </div>
                   ))}
                 </div>
@@ -93,7 +93,7 @@ export default function CustomerDashboard() {
                     <MapPin className="w-3 h-3" />
                     <span className="truncate max-w-[200px]">{order.delivery_address}</span>
                   </div>
-                  <span className="text-base font-bold text-[#D35D47]">${order.total_amount.toFixed(2)}</span>
+                  <span className="text-base font-bold text-[#D35D47]">&#8377;{order.total_amount.toFixed(0)}</span>
                 </div>
 
                 {/* Status Progress */}

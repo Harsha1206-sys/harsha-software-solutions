@@ -15,7 +15,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-sm text-[#E6E2D8]/80 leading-relaxed">
-              Authentic home-cooked meals and snacks made with love, straight from our kitchen to your doorstep.
+              Authentic Andhra home-cooked tiffins, lunch & dinner from our family kitchen in Guntur & Krishna districts. Made with love, delivered to your door.
             </p>
           </div>
 
@@ -35,15 +35,15 @@ export default function Footer() {
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-2 text-sm text-[#E6E2D8]/80">
                 <Phone className="w-4 h-4 flex-shrink-0" />
-                <span>+1 (555) 123-4567</span>
+                <span>+91 98765 43210</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-[#E6E2D8]/80">
                 <Mail className="w-4 h-4 flex-shrink-0" />
-                <span>hello@gharkakhana.com</span>
+                <span>hello@gharkakhana.in</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-[#E6E2D8]/80">
                 <MapPin className="w-4 h-4 flex-shrink-0" />
-                <span>Home Kitchen, Your City</span>
+                <span>Guntur & Krishna Districts, Andhra Pradesh</span>
               </div>
             </div>
           </div>
